@@ -21,8 +21,8 @@ export default function AdminDashboard() {
     setOpeningDemo(true)
     setDemoError('')
     try {
-      const { code } = await api.post('/auth/demo/start')
-      window.location.assign(`http://127.0.0.1:5174/login#presentation=${encodeURIComponent(code)}`)
+      const { code, origin } = await api.post('/auth/demo/start')
+      window.location.assign(new URL(`/login#presentation=${encodeURIComponent(code)}`, origin).href)
     } catch (err) {
       setDemoError(err.message)
       setOpeningDemo(false)
@@ -33,7 +33,7 @@ export default function AdminDashboard() {
     <div>
       <div className="row-between wrap">
         <h1 style={{ fontSize: 26 }}>Admin overview</h1>
-        {import.meta.env.DEV && (
+        {(import.meta.env.DEV || import.meta.env.VITE_PATHWAYS_HOSTED_DEMO === '1') && (
           <button type="button" className="btn btn-primary" onClick={openDemo} disabled={openingDemo}>
             {openingDemo ? 'Opening presentation…' : 'Open presentation demo'}
           </button>

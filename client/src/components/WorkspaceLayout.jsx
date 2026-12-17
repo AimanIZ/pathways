@@ -48,7 +48,7 @@ export default function WorkspaceLayout({ admin = false }) {
         {user?.demonstration && (
           <div className="alert demo-banner row-between wrap">
             <span>FYP demonstration mode</span>
-            <a className="btn btn-ghost btn-sm" href="http://localhost:5173/admin">
+            <a className="btn btn-ghost btn-sm" href={user.demoReturnUrl}>
               Back to admin dashboard
             </a>
           </div>

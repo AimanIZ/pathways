@@ -73,7 +73,7 @@ export default function Login() {
         </p>
         {presentationSite ? (
           <p className="small mt-2"><a href="http://localhost:5173/admin">Back to admin dashboard</a></p>
-        ) : <div className="demo-creds">
+        ) : import.meta.env.DEV && <div className="demo-creds">
           <strong>Demo accounts</strong>
           <br />
           Learner: <code>learner@progression.com</code> / <code>Learner@123</code>

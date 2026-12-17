@@ -119,6 +119,12 @@ Startup also runs the additive migrations, including the curriculum update.
 
 The presentation launcher uses a new database and separate local ports. It disables SMTP and the background notification scheduler. If it is forcibly terminated, a temporary demo database may remain, and restarting still creates a fresh one.
 
+### Hosted presentation
+
+Deploy the same Git commit to two Vercel projects. Give the main project and the presentation project separate databases, database credentials, and JWT secrets. The presentation database name must match `pathways_demo_<24 lowercase hex characters>`. Prepare it with the normal schema, curriculum and migrations, plus `database/demo-handoffs.sql`, and provision a fictional learner.
+
+Set `PATHWAYS_DEMO_ORIGIN` to the presentation site's origin and `PATHWAYS_DEMO_HANDOFF_SECRET` to the same random secret of at least 32 characters in both projects. Set `VITE_PATHWAYS_HOSTED_DEMO=1` on the main project. On the presentation project set `PATHWAYS_ADMIN_ORIGIN` to the main site's origin, `PATHWAYS_FYP_DEMO=1`, and `PATHWAYS_DEMO_LEARNER_ID` to the fictional learner's ID. For TiDB Cloud set `DB_TLS=1` in both projects. The local presentation launcher remains available independently.
+
 ---
 
 ## How the competency gate works

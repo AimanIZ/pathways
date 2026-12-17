@@ -22,7 +22,10 @@ export function publicUser(row) {
     name: row.name,
     email: row.email,
     role: row.role,
-    ...(row.id === config.demoLearnerId && { demonstration: true }),
+    ...(row.id === config.demoLearnerId && {
+      demonstration: true,
+      demoReturnUrl: new URL('/admin', config.adminOrigin || 'http://localhost:5173').href
+    }),
     notify_inactivity: !!row.notify_inactivity,
     notify_milestones: !!row.notify_milestones,
     notify_weekly: !!row.notify_weekly,
