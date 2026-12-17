@@ -81,7 +81,12 @@ router.post('/demo/login', asyncHandler(async (req, res) => {
 router.post(
   '/register',
   asyncHandler(async (req, res) => {
-    if (config.demoLearnerId && config.adminOrigin) return res.sendStatus(404);
+    if (config.demoLearnerId && config.adminOrigin) {
+      return res.status(404).json({
+        error: 'Create your learner account on the main Pathways site.',
+        registrationUrl: new URL('/register', config.adminOrigin).href
+      });
+    }
     const { name, email, password } = req.body || {};
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'name, email and password are required' });

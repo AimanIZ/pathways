@@ -15,7 +15,10 @@ app.use(express.json({ limit: '1mb' }));
 // ── Health + API routes ──────────────────────────────────────────────────────
 app.get('/api/health', (req, res) => res.json({
   ok: true, service: 'progression-api', time: new Date().toISOString(),
-  ...(config.demoLearnerId && { demonstration: true })
+  ...(config.demoLearnerId && { demonstration: true }),
+  ...(config.demoLearnerId && config.adminOrigin && {
+    registrationUrl: new URL('/register', config.adminOrigin).href
+  })
 }));
 app.use('/api/auth', authRoutes);
 app.use('/api/tracks', trackRoutes);
