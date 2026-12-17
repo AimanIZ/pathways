@@ -1,13 +1,58 @@
 import { Router } from 'express';
+import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { config } from '../config.js';
 import { q, exec } from '../db.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireAdmin } from '../middleware/auth.js';
 import { asyncHandler, publicUser } from '../utils/helpers.js';
 import { logActivity } from '../services/streak.js';
 
 const router = Router();
+const demoCodes = new Set();
+const localDemoEnabled = process.env.NODE_ENV !== 'production' && !config.demoLearnerId;
+const isLoopback = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+
+router.post('/demo/start', requireAuth, requireAdmin, asyncHandler(async (req, res) => {
+  if (!localDemoEnabled || !isLoopback(req)) return res.sendStatus(404);
+  try {
+    const health = await fetch('http://127.0.0.1:33003/api/health', { signal: AbortSignal.timeout(1500) });
+    if (!health.ok || !(await health.json()).demonstration) throw new Error('Demo unavailable');
+  } catch {
+    return res.status(503).json({ error: 'Start the presentation demo with npm run demo, then try again.' });
+  }
+  const code = randomBytes(32).toString('base64url');
+  demoCodes.add(code);
+  setTimeout(() => demoCodes.delete(code), 30_000).unref();
+  res.set('Cache-Control', 'no-store').json({ code });
+}));
+
+router.post('/demo/consume', (req, res) => {
+  if (!localDemoEnabled || !isLoopback(req)) return res.sendStatus(404);
+  res.sendStatus(demoCodes.delete(req.body?.code) ? 204 : 401);
+});
+
+router.post('/demo/login', asyncHandler(async (req, res) => {
+  if (!config.demoLearnerId || !isLoopback(req)) return res.sendStatus(404);
+  const { code } = req.body || {};
+  if (typeof code !== 'string' || !/^[\w-]{43}$/.test(code)) {
+    return res.status(400).json({ error: 'Invalid presentation sign-in code.' });
+  }
+  const [user] = await q('SELECT * FROM users WHERE id = ? AND role = ?', [config.demoLearnerId, 'learner']);
+  if (!user) return res.status(503).json({ error: 'Presentation account unavailable.' });
+  const response = await fetch('http://127.0.0.1:3001/api/auth/demo/consume', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code }),
+    signal: AbortSignal.timeout(1500)
+  }).catch(() => null);
+  if (response?.status !== 204) {
+    return res.status(401).json({ error: 'Open the presentation demo again from the admin dashboard.' });
+  }
+  const token = jwt.sign({ id: user.id, role: user.role }, config.jwt.secret, { expiresIn: config.jwt.expiresIn });
+  await logActivity(user.id, 'login');
+  res.set('Cache-Control', 'no-store').json({ token, user: publicUser(user) });
+}));
 
 /** POST /api/auth/register — create a learner account */
 router.post(

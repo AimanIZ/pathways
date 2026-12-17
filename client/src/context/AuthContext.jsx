@@ -19,7 +19,7 @@ export function AuthProvider({ children }) {
         if (active && getToken() === token) { saveSession(token, user); setUser(user) }
       })
       .catch((error) => {
-        if (active && error.status === 401) { clearSession(); setUser(null) }
+        if (active && error.status === 401 && getToken() === token) { clearSession(); setUser(null) }
       })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false; window.removeEventListener('progression:unauthorized', clearUser) }
@@ -30,6 +30,14 @@ export function AuthProvider({ children }) {
     saveSession(data.token, data.user)
     setUser(data.user)
     return data.user
+  }, [])
+
+  const loginForPresentation = useCallback(async (code) => {
+    const { token, user } = await api.post('/auth/demo/login', { code })
+    clearSession()
+    saveSession(token, user)
+    setUser(user)
+    return user
   }, [])
 
   const register = useCallback(async (name, email, password) => {
@@ -55,7 +63,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser, isUser: Boolean(user) }}>
+    <AuthContext.Provider value={{ user, loading, login, loginForPresentation, register, logout, updateUser, isUser: Boolean(user) }}>
       {children}
     </AuthContext.Provider>
   )

@@ -82,7 +82,7 @@ export default function AdminQuestions() {
       </div>
 
       <div className="card mt-2" style={{ padding: 12 }}>
-        <select className="btn btn-ghost" value={filter} onChange={(e) => setFilter(Number(e.target.value))} style={{ cursor: 'pointer' }}>
+        <select className="btn btn-ghost" aria-label="Filter questions by phase" value={filter} onChange={(e) => setFilter(Number(e.target.value))} style={{ cursor: 'pointer' }}>
           <option value={0}>All phases ({rows.length})</option>
           {phases.map((p) => (
             <option key={p.id} value={p.id}>
@@ -161,8 +161,8 @@ export default function AdminQuestions() {
           {error && <div className="alert alert-error">{error}</div>}
           <form onSubmit={save}>
             <div className="field">
-              <label>Phase</label>
-              <select value={form.phase_id} onChange={(e) => setForm({ ...form, phase_id: e.target.value })}>
+              <label htmlFor="question-phase">Phase</label>
+              <select id="question-phase" value={form.phase_id} onChange={(e) => setForm({ ...form, phase_id: e.target.value })}>
                 {phases.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.track_name} · {p.name} (P{p.phase_order})
@@ -171,17 +171,17 @@ export default function AdminQuestions() {
               </select>
             </div>
             <div className="field">
-              <label>Question</label>
-              <textarea rows="3" value={form.question_text} onChange={(e) => setForm({ ...form, question_text: e.target.value })} required />
+              <label htmlFor="question-prompt">Question</label>
+              <textarea id="question-prompt" rows="3" value={form.question_text} onChange={(e) => setForm({ ...form, question_text: e.target.value })} required />
             </div>
             <div className="grid grid-2">
               {['option_a', 'option_b', 'option_c', 'option_d'].map((k, i) => (
                 <div className="field" key={k}>
-                  <label>
+                  <label htmlFor={`question-${k}`}>
                     Option {LETTERS[i]} {Number(form.correct_index) === i && <span className="badge badge-emerald">correct</span>}
                   </label>
                   <input
-                    value={form[k]}
+                    id={`question-${k}`} value={form[k]}
                     onChange={(e) => setForm({ ...form, [k]: e.target.value })}
                     required
                     placeholder={`Option ${LETTERS[i]}`}
@@ -191,8 +191,8 @@ export default function AdminQuestions() {
             </div>
             <div className="grid grid-2">
               <div className="field">
-                <label>Correct option</label>
-                <select value={form.correct_index} onChange={(e) => setForm({ ...form, correct_index: Number(e.target.value) })}>
+                <label htmlFor="question-answer">Correct option</label>
+                <select id="question-answer" value={form.correct_index} onChange={(e) => setForm({ ...form, correct_index: Number(e.target.value) })}>
                   {LETTERS.map((l, i) => (
                     <option key={l} value={i}>
                       {l}
@@ -201,8 +201,8 @@ export default function AdminQuestions() {
                 </select>
               </div>
               <div className="field">
-                <label>Topic tag (WDM)</label>
-                <input value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} required placeholder="e.g. pointers" />
+                <label htmlFor="question-topic">Topic tag (WDM)</label>
+                <input id="question-topic" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} required placeholder="e.g. pointers" />
               </div>
             </div>
             <div className="modal-actions">

@@ -23,11 +23,14 @@ export default function Dashboard() {
   const activePhase = activeTrack?.phases.find(phase => ['unlocked', 'in_progress'].includes(phase.status))
 
   // Chart 1: quiz scores per attempt (flattened across tracks/phases)
-  const quizChart = tracks
-    .flatMap((t) =>
-      t.phases.flatMap((p) => p.quizScores.map((s, i) => ({ name: `${t.name.split(' ')[0]} · ${p.name}`.slice(0, 14) || p.name, score: s.percentage, passed: s.passed })))
-    )
-    .slice(-12)
+  const attempts = tracks.flatMap(track => track.phases.flatMap(phase =>
+    phase.quizScores.map(score => ({ ...score, track, phase }))
+  )).sort((a, b) => new Date(a.at) - new Date(b.at))
+  const quizChart = attempts.slice(-12).map(({ track, phase, percentage }) => ({
+    name: `${track.name.split(' ')[0]} · ${phase.name}`.slice(0, 14), score: percentage
+  }))
+  const studySeconds = tracks.reduce((sum, track) =>
+    sum + track.phases.reduce((subtotal, phase) => subtotal + phase.timeSpentSeconds, 0), 0)
 
   // Chart 2: study time per phase (hours)
   const timeChart = tracks.flatMap((t) =>
@@ -38,7 +41,6 @@ export default function Dashboard() {
     <div>
       <div className="row-between wrap mb-3 dashboard-heading">
         <div>
-          <span className="eyebrow">YOUR PERSONAL LEARNING SPACE</span>
           <h1 style={{ fontSize: 26 }}>Your progress</h1>
           <p className="muted small">Competency-gated tracks · progress only when you pass.</p>
         </div>
@@ -48,15 +50,15 @@ export default function Dashboard() {
       </div>
 
       <section className="dashboard-welcome">
-        <div><span className="welcome-kicker"><span className="live-dot" /> ONE STEP AT A TIME</span><h2>Keep your curiosity going,<br /><em>{user?.name?.split(' ')[0] || 'learner'}.</em></h2><p>{activePhase ? `Your next chapter is ${activePhase.name} in ${activeTrack.name}. Pick up where you left off.` : tracks.length ? 'Look at how far you have come. Your next learning adventure is waiting.' : 'Big goals start with a small first step. Choose a track and make today your starting point.'}</p><Link to={activePhase ? `/app/track/${activeTrack.id}/phase/${activePhase.id}` : '/app/tracks'} className="btn btn-lime">{activePhase ? 'Continue learning' : 'Explore learning tracks'}<Icon name="arrow" size={18} /></Link></div>
-        <div className="welcome-art" aria-hidden="true"><div className="welcome-orbit" /><span className="welcome-bracket">{'{'}<Icon name="spark" size={48} />{'}'}</span><span className="welcome-art-note">learn → practise → grow</span></div>
+        <div><h2>Welcome, <em>{user?.name?.split(' ')[0] || 'learner'}</em></h2><p>{activePhase ? `Next up: ${activePhase.name} in ${activeTrack.name}.` : tracks.length ? 'Explore another learning track or review your completed phases.' : 'Choose a track to start learning.'}</p><Link to={activePhase ? `/app/track/${activeTrack.id}/phase/${activePhase.id}` : '/app/tracks'} className="btn btn-lime">{activePhase ? 'Continue learning' : 'Explore learning tracks'}<Icon name="arrow" size={18} /></Link></div>
+        <div className="welcome-art" aria-hidden="true"><div className="welcome-orbit" /><span className="welcome-bracket">{'{'}<Icon name="code" size={44} />{'}'}</span></div>
       </section>
-      <div className="row-between learning-section-label"><h2>Your progress, at a glance</h2><span>Every effort counts.</span></div>
+      <div className="row-between learning-section-label"><h2>Learning overview</h2></div>
       <div className="grid grid-4">
-        <Stat icon="🔥" tone="amber" value={`${streaks.currentStreak} day${streaks.currentStreak === 1 ? '' : 's'}`} label={`Streak · best ${streaks.bestStreak}`} />
-        <Stat icon="🚪" tone="indigo" value={overall.phasesPassed} label="Phases passed" />
-        <Stat icon="📝" tone="emerald" value={overall.quizzesPassed} label="Quizzes passed" />
-        <Stat icon="📈" tone="violet" value={`${overall.avgScore}%`} label="Average quiz score" />
+        <Stat animate icon="🔥" tone="amber" value={`${streaks.currentStreak} day${streaks.currentStreak === 1 ? '' : 's'}`} label={`Streak · best ${streaks.bestStreak}`} />
+        <Stat animate icon="🚪" tone="indigo" value={overall.phasesPassed} label="Phases passed" />
+        <Stat icon={<Icon name="clock" />} tone="cyan" value={fmtSeconds(studySeconds)} label="Total study time" />
+        <Stat animate icon="📈" tone="violet" value={`${overall.avgScore}%`} label="Average quiz score" />
       </div>
 
       {tracks.length === 0 && (
@@ -101,6 +103,8 @@ export default function Dashboard() {
                     : `/app/track/${t.id}/phase/${p.id}`
                 }
                 onClick={(e) => p.status === 'locked' && e.preventDefault()}
+                aria-disabled={p.status === 'locked' || undefined}
+                tabIndex={p.status === 'locked' ? -1 : undefined}
                 style={{
                   border: '1px solid var(--line)',
                   borderRadius: 12,
@@ -108,7 +112,6 @@ export default function Dashboard() {
                   display: 'block',
                   color: 'inherit',
                   textDecoration: 'none',
-                  opacity: p.status === 'locked' ? 0.55 : 1,
                   background: p.status === 'passed' ? 'var(--emerald-soft)' : 'var(--surface-2)'
                 }}
               >
@@ -130,7 +133,7 @@ export default function Dashboard() {
         </div>
       ))}
 
-      <div className="grid grid-2 mt-3">
+      <div className="grid grid-2 dashboard-charts mt-3">
         <div className="card card-pad">
           <h3 style={{ fontSize: 16 }}>Quiz performance</h3>
           <p className="muted small mb-2">Last {quizChart.length} attempts (target ≥ 70%)</p>
@@ -158,7 +161,7 @@ export default function Dashboard() {
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="hours" radius={[6, 6, 0, 0]} fill="#88a76a" />
+                <Bar dataKey="hours" radius={[6, 6, 0, 0]} fill="var(--cyan)" />
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -166,6 +169,25 @@ export default function Dashboard() {
           )}
         </div>
       </div>
+      <section className="card card-pad mt-3">
+        <div className="row-between wrap">
+          <h2 className="activity-heading">Recent activity</h2>
+          <span className="muted small">{streaks.lastActiveDate ? `Last active ${streaks.lastActiveDate}` : 'No activity recorded'}</span>
+        </div>
+        <p className="muted small">{overall.quizzesPassed} {overall.quizzesPassed === 1 ? 'quiz' : 'quizzes'} passed</p>
+        {attempts.length > 0 && (
+          <ul className="activity-list">
+            {attempts.slice(-4).reverse().map(({ track, phase, percentage, at, passed }, index) => (
+              <li className="row-between wrap" key={`${phase.id}-${at}-${index}`}>
+                <span>{track.name} · {phase.name}</span>
+                <span className="row"><span className="muted small">{fmtDate(at)}</span>
+                  <span className={`badge ${passed ? 'badge-emerald' : 'badge-gray'}`}>{percentage}%</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   )
 }

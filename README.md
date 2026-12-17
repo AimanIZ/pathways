@@ -111,7 +111,7 @@ Startup also runs the additive migrations, including the curriculum update.
 ## FYP presentation mode
 
 1. Start MySQL and run `npm run demo` from the project root. The MySQL account needs permission to create and remove an isolated demo database.
-2. Open [the local presentation site](http://127.0.0.1:5174) and log in using the temporary credentials printed in the terminal.
+2. On the regular local app, sign in as an administrator and click **Open presentation demo** on the admin overview. This opens the separate demo and signs you into its presenter account. You can also open [the local presentation site](http://127.0.0.1:5174) directly and use the temporary credentials printed in the terminal.
 3. Open **Learning tracks → C Programming**. Foundations is ready to quiz after preparation. Core Concepts and Applied Practice are locked.
 4. Start the Foundations quiz, click **Prepare 4/10**, and use **Submit answers**. Open a recommendation's **Score breakdown** and show that Core Concepts remains locked.
 5. Return to the phase, start a fresh quiz, choose **Prepare 10/10**, and submit. Continue to Core Concepts or show the updated dashboard. The **Prepare 6/10** and **Prepare 7/10** buttons let you show the passing boundary.

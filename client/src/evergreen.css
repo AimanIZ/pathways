@@ -1,0 +1,126 @@
+/* Shared Evergreen palette and semantic surfaces. */
+:root {
+  color-scheme: light;
+  --bg: #f7f8f2;
+  --sidebar: #e9efe1;
+  --surface: #fff;
+  --surface-2: #eef3e9;
+  --ink: #172e25;
+  --ink-2: #294538;
+  --muted: #52665a;
+  --line: #d3dfd1;
+  --control-line: #778d7c;
+  --primary: #2d6a4f;
+  --primary-600: #21563f;
+  --primary-soft: #e1eee1;
+  --action: #2d6a4f;
+  --action-hover: #245840;
+  --on-action: #fff;
+  --violet: var(--primary-600);
+  --emerald: #287550;
+  --emerald-soft: #dff0e6;
+  --amber: #805819;
+  --amber-soft: #faf0d8;
+  --cyan: #28695f;
+  --cyan-soft: #dfefea;
+  --red: #a23b4b;
+  --red-soft: #fae9e9;
+  --spotlight: #80aa8154;
+  --spotlight-alt: #72aaa646;
+  --grid-ink: #46795717;
+  --focus-ring: #2d6a4f2a;
+  --glow: #40916c28;
+  --shade: #162f2214;
+  --overlay: #10221978;
+  --radius: 13px;
+  --shadow-sm: 0 2px 8px var(--shade);
+  --shadow: 0 12px 34px var(--shade);
+  --shadow-lg: 0 24px 70px var(--shade);
+  --font: Geist, Inter, 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Cascadia Code', Consolas, ui-monospace, monospace;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0c1511;
+  --sidebar: #101d16;
+  --surface: #15241c;
+  --surface-2: #1a3024;
+  --ink: #edf5ef;
+  --ink-2: #d5e6da;
+  --muted: #a4bbab;
+  --line: #2e4839;
+  --control-line: #6e8f7a;
+  --primary: #77e4a1;
+  --primary-600: #9beab5;
+  --primary-soft: #213e2d;
+  --action: #70da98;
+  --action-hover: #96e9b1;
+  --on-action: #102319;
+  --emerald: #71e1ae;
+  --emerald-soft: #204233;
+  --amber: #f2cb80;
+  --amber-soft: #3a3020;
+  --cyan: #8cd9ce;
+  --cyan-soft: #1f3b35;
+  --red: #ffa5ae;
+  --red-soft: #40262c;
+  --spotlight: #28604465;
+  --spotlight-alt: #26797645;
+  --grid-ink: #77e4a115;
+  --focus-ring: #77e4a137;
+  --glow: #47dc9233;
+  --shade: #030a064d;
+  --overlay: #030a06bc;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  width: 46px;
+  min-height: 30px;
+  padding: 3px;
+  border: 1px solid var(--control-line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--primary-600);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.theme-toggle:hover { box-shadow: 0 0 0 4px var(--focus-ring); }
+.theme-thumb {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  transition: transform .22s ease, background-color .22s ease;
+}
+.theme-toggle[aria-pressed='true'] .theme-thumb { transform: translateX(15px); }
+.auth-brand-row { width: 100%; margin-bottom: 36px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.landing-nav, .workspace-topbar, .workspace-sidebar, .card, .content-item, .auth-aside {
+  transition: background-color .22s ease, border-color .22s ease;
+}
+.dashboard-welcome { animation: ambient-reveal .45s ease-out both; }
+.phase-line.done { transform-origin: top; animation: evergreen-rail .35s ease-out both; }
+.demo-banner { color: var(--amber); background: var(--amber-soft); border-left: 3px solid var(--amber); }
+.demo-banner .btn { color: var(--ink); }
+.phase-body[data-status='unlocked'] { box-shadow: 0 0 0 1px var(--focus-ring), var(--shadow-sm); }
+.phase-row[data-newly-available='true'] .phase-body,
+.phase-row[data-newly-available='true'] .phase-dot { animation: evergreen-unlock .65s ease-out both; }
+.unlock-notice { margin: 0 auto 16px; width: fit-content; animation: evergreen-unlock .65s ease-out both; }
+.weighted-bar { width: 100%; min-width: 38px; height: 4px; margin-top: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.weighted-bar > span { display: block; height: 100%; background: var(--primary); animation: bar-enter .45s ease-out both; transform-origin: left; }
+@keyframes evergreen-unlock {
+  from { box-shadow: 0 0 0 5px var(--glow); }
+  to { box-shadow: 0 0 0 1px var(--focus-ring); }
+}
+@keyframes evergreen-rail { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
+@media (max-width: 760px) {
+  .auth-brand-row { margin-bottom: 0; }
+  .landing-nav-actions { gap: 9px; }
+  .landing-nav-actions .btn { padding-inline: 10px; }
+  .workspace-topbar > .row { gap: 8px; }
+}

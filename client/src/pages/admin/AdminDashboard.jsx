@@ -6,6 +6,8 @@ import { Stat, fmtDate, fmtSeconds } from '../../components/ui.jsx'
 export default function AdminDashboard() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const [openingDemo, setOpeningDemo] = useState(false)
+  const [demoError, setDemoError] = useState('')
 
   useEffect(() => {
     api.get('/admin/stats').then(setData).catch((e) => setError(e.message))
@@ -15,10 +17,29 @@ export default function AdminDashboard() {
   if (!data) return <div className="fullpage-center" style={{ minHeight: 400 }}><div className="spinner" /></div>
 
   const { stats, recentAttempts, signupGrowth } = data
+  const openDemo = async () => {
+    setOpeningDemo(true)
+    setDemoError('')
+    try {
+      const { code } = await api.post('/auth/demo/start')
+      window.location.assign(`http://127.0.0.1:5174/login#presentation=${encodeURIComponent(code)}`)
+    } catch (err) {
+      setDemoError(err.message)
+      setOpeningDemo(false)
+    }
+  }
 
   return (
     <div>
-      <h1 style={{ fontSize: 26 }}>Admin overview</h1>
+      <div className="row-between wrap">
+        <h1 style={{ fontSize: 26 }}>Admin overview</h1>
+        {import.meta.env.DEV && (
+          <button type="button" className="btn btn-primary" onClick={openDemo} disabled={openingDemo}>
+            {openingDemo ? 'Opening presentation…' : 'Open presentation demo'}
+          </button>
+        )}
+      </div>
+      {demoError && <div className="alert alert-error" role="alert">{demoError}</div>}
       <p className="muted">System health at a glance.</p>
 
       <div className="grid grid-4">

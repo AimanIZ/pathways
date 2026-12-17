@@ -49,9 +49,10 @@ export default function AdminUsers() {
           <p className="muted">{rows.length} accounts · promote learners to admin or remove accounts.</p>
         </div>
         <input
-          className="btn btn-ghost"
-          style={{ width: 260, padding: '9px 13px', textAlign: 'left' }}
-          placeholder="🔍 Search name or email…"
+          className="admin-search"
+          type="search"
+          aria-label="Search users by name or email"
+          placeholder="Search name or email…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useLocation, useParams, Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/client.js'
 import { statusBadge, ProgressBar, fmtSeconds, Empty } from '../components/ui.jsx'
+import Icon from '../components/Icon.jsx'
 
 export default function TrackDetail() {
   const { trackId } = useParams()
@@ -9,6 +10,7 @@ export default function TrackDetail() {
   const [error, setError] = useState('')
   const [enrolling, setEnrolling] = useState(false)
   const navigate = useNavigate()
+  const { state } = useLocation()
 
   const load = () =>
     api
@@ -77,14 +79,15 @@ export default function TrackDetail() {
         {phases.map((p, idx) => {
           const linkable = p.status !== 'locked'
           return (
-            <div className="phase-row" key={p.id}>
+            <div className="phase-row" key={p.id}
+              data-newly-available={p.status === 'unlocked' && state?.unlockedPhaseId === p.id}>
               <div className="phase-rail">
                 <div className={`phase-dot ${p.status}`}>
-                  {p.status === 'passed' ? '✓' : p.status === 'locked' ? '🔒' : p.phase_order}
+                  {p.status === 'passed' ? <Icon name="check" size={16} /> : p.status === 'locked' ? <Icon name="lock" size={16} /> : p.phase_order}
                 </div>
                 {idx < phases.length - 1 && <div className={`phase-line${p.status === 'passed' ? ' done' : ''}`} />}
               </div>
-              <div className="card card-pad phase-body" style={{ padding: 20 }}>
+              <div className="card card-pad phase-body" data-status={p.status} style={{ padding: 20 }}>
                 <div className="phase-head">
                   <div>
                     <span className="badge badge-gray">Phase {p.phase_order}</span>

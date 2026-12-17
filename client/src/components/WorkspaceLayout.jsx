@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Icon, { Brand } from './Icon.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 
 export default function WorkspaceLayout({ admin = false }) {
   const { user, logout } = useAuth()
@@ -33,22 +34,27 @@ export default function WorkspaceLayout({ admin = false }) {
     <a className="skip-link" href="#main-content">Skip to content</a>
     {open && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setOpen(false)} />}
     <aside id="workspace-navigation" className={`workspace-sidebar ${open ? 'is-open' : ''}`}>
-      <Link to="/" className="brand"><Brand subtitle={admin ? 'The teaching workspace' : 'Your next chapter starts here'} /></Link>
+      <Link to="/" className="brand"><Brand subtitle={admin ? 'Administration' : 'Learner workspace'} /></Link>
       <button className="sidebar-close icon-button" aria-label="Close navigation" onClick={() => setOpen(false)}><Icon name="close" /></button>
       <div className="nav-section-label">{admin ? 'MANAGE YOUR PLATFORM' : 'YOUR WORKSPACE'}</div>
       <nav aria-label={admin ? 'Admin navigation' : 'Learner navigation'} className="workspace-nav">
         {links.map(link => <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => `workspace-link ${isActive ? 'active' : ''}`}><Icon name={link.icon} /><span>{link.label}</span><span className="nav-active-dot" /></NavLink>)}
       </nav>
-      <div className="sidebar-note"><span className="note-icon"><Icon name={admin ? 'folder' : 'spark'} /></span><h3>{admin ? 'Build better learning.' : 'Small steps. Real skills.'}</h3><p>{admin ? 'Great resources make the next breakthrough possible.' : 'Your pace is personal. Keep showing up for your next breakthrough.'}</p><Link to={admin ? '/app' : '/app/tracks'}>{admin ? 'View learner workspace' : 'Find your next track'}<Icon name="arrow" size={16} /></Link></div>
       <div className="sidebar-profile"><span className="avatar">{initials}</span><div><strong>{user?.name}</strong><span>{admin ? 'Administrator' : 'Lifelong learner'}</span></div><button className="icon-button" aria-label="Log out" title="Log out" onClick={() => { logout(); navigate('/login') }}><Icon name="logout" size={18} /></button></div>
     </aside>
     <div className="workspace-body">
-      <header className="workspace-topbar"><div className="row"><button className="icon-button mobile-menu" aria-label="Open navigation" aria-controls="workspace-navigation" aria-expanded={open} onClick={() => setOpen(true)}><Icon name="menu" /></button><span className="workspace-breadcrumb">{admin ? 'Platform' : 'Workspace'} <span>/</span> <strong>{title}</strong></span></div><div className="row"><span className="workspace-mode"><span />{admin ? 'Admin workspace' : 'Learning, at your pace'}</span><Link to={admin ? '/app' : '/app/notifications'} className="topbar-bell" aria-label={admin ? 'Open learner workspace' : 'Open notifications'}><Icon name={admin ? 'book' : 'bell'} size={19} /></Link></div></header>
-      <main id="main-content" className="page workspace-content">
-        {user?.demonstration && <div className="alert alert-info">FYP demonstration mode</div>}
+      <header className="workspace-topbar"><div className="row"><button className="icon-button mobile-menu" aria-label="Open navigation" aria-controls="workspace-navigation" aria-expanded={open} onClick={() => setOpen(true)}><Icon name="menu" /></button><span className="workspace-breadcrumb">{admin ? 'Platform' : 'Workspace'} <span>/</span> <strong>{title}</strong></span></div><div className="row"><ThemeToggle /><Link to={admin ? '/app' : '/app/notifications'} className="topbar-bell" aria-label={admin ? 'Open learner workspace' : 'Open notifications'}><Icon name={admin ? 'book' : 'bell'} size={19} /></Link></div></header>
+      <main id="main-content" className="page workspace-content" tabIndex={-1}>
+        {user?.demonstration && (
+          <div className="alert demo-banner row-between wrap">
+            <span>FYP demonstration mode</span>
+            <a className="btn btn-ghost btn-sm" href="http://localhost:5173/admin">
+              Back to admin dashboard
+            </a>
+          </div>
+        )}
         <Outlet />
       </main>
-      <footer className="workspace-footer"><span>Make progress that means something.</span><span>Pathways · Built for curious minds</span></footer>
     </div>
   </div>
 }

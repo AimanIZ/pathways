@@ -24,6 +24,7 @@ export default function QuizPage() {
   const [busy, setBusy] = useState(false)
   const [preparing, setPreparing] = useState(false)
   const [seconds, setSeconds] = useState(0)
+  const [roadmap, setRoadmap] = useState(null)
 
   // If the user lands here directly (no pre-fetched quiz), fetch one.
   useEffect(() => {
@@ -60,6 +61,15 @@ export default function QuizPage() {
   const answeredCount = Object.keys(answers).length
   const allAnswered = questions.length > 0 && answeredCount === questions.length
 
+  useEffect(() => {
+    if (quiz?.gate?.reason !== 'ready') return
+    let active = true
+    api.get(`/tracks/${encodeURIComponent(trackId)}`).then(({ phases }) => {
+      if (active) setRoadmap({ session: quiz.session_id, phases })
+    }).catch(() => {})
+    return () => { active = false }
+  }, [quiz, trackId])
+
   const pick = (text) => setAnswers((a) => ({ ...a, [current.id]: text }))
 
   const prepareDemo = async (correctCount) => {
@@ -89,7 +99,12 @@ export default function QuizPage() {
         timeTakenSeconds: seconds
       })
       sessionStorage.removeItem(storageKey)
-      navigate(`/app/track/${trackId}/phase/${phaseId}/result/${result.attempt_id}`)
+      const next = result.nextPhase
+      const newlyAvailable = result.passed && next && roadmap?.session === quiz.session_id &&
+        roadmap.phases.some(phase => phase.id === next.id && phase.status === 'locked')
+      navigate(`/app/track/${trackId}/phase/${phaseId}/result/${result.attempt_id}`, {
+        state: newlyAvailable ? { unlockedPhaseId: next.id } : undefined
+      })
     } catch (e) {
       setError(e.message)
       if ([404, 409].includes(e.status)) {
@@ -136,14 +151,14 @@ export default function QuizPage() {
             <h2 style={{ margin: 0, fontSize: 19 }}>
               {quiz.phase.name} · competency quiz
             </h2>
-            <span className="muted small">
+            <span className="muted small answer-count">
               Question {idx + 1} of {questions.length} · pass mark {quiz.phase.pass_score}%
             </span>
           </div>
           <span className="quiz-timer">⏱ {mm}:{ss}</span>
         </div>
 
-        <div className="quiz-progress">
+        <div className="quiz-progress" aria-label={`${answeredCount} of ${questions.length} questions answered`}>
           {questions.map((q, i) => (
             <div
               key={q.id}
@@ -153,12 +168,13 @@ export default function QuizPage() {
         </div>
 
         {current && (
-          <div className="card card-pad" style={{ padding: 26 }}>
-            <div className="q-text">{current.question}</div>
+          <div className="card card-pad question-panel" style={{ padding: 26 }}>
+            <div key={current.id} className="q-text question-panel">{current.question}</div>
             {current.options.map((opt, i) => (
               <button
                 key={i}
                 className={`opt ${answers[current.id] === opt ? 'selected' : ''}`}
+                aria-pressed={answers[current.id] === opt}
                 onClick={() => pick(opt)}
               >
                 <span className="opt-letter">{LETTERS[i]}</span>

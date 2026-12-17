@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import AuthAside from '../components/AuthAside.jsx'
@@ -8,8 +8,27 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const { login } = useAuth()
+  const { login, loginForPresentation } = useAuth()
   const navigate = useNavigate()
+  const presentationLogin = useRef(null)
+  const presentationSite = import.meta.env.DEV && window.location.port === '5174'
+
+  useEffect(() => {
+    if (!presentationLogin.current) {
+      const code = new URLSearchParams(window.location.hash.slice(1)).get('presentation')
+      if (!code) return
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+      setBusy(true)
+      presentationLogin.current = loginForPresentation(code)
+    }
+    let active = true
+    presentationLogin.current.then(() => {
+      if (active) navigate('/app', { replace: true })
+    }).catch(err => {
+      if (active) { setError(err.message); setBusy(false) }
+    })
+    return () => { active = false }
+  }, [loginForPresentation, navigate])
 
   const submit = async (e) => {
     e.preventDefault()
@@ -33,9 +52,9 @@ export default function Login() {
           <span className="brand-mark">◈</span>
           <span>Pathways</span>
         </Link>
-        <h1>Welcome back</h1>
-        <p className="muted small">Log in to continue your progression.</p>
-        {error && <div className="alert alert-error">{error}</div>}
+        <h1>{presentationSite ? 'Presentation sign-in' : 'Welcome back'}</h1>
+        <p className="muted small">{presentationSite ? 'Use the temporary credentials printed by the demo launcher.' : 'Log in to continue your progression.'}</p>
+        {error && <div className="alert alert-error" role="alert">{error}</div>}
         <form onSubmit={submit}>
           <div className="field">
             <label htmlFor="email">Email</label>
@@ -52,13 +71,15 @@ export default function Login() {
         <p className="small muted mt-2" style={{ textAlign: 'center' }}>
           New here? <Link to="/register">Create a free account</Link>
         </p>
-        <div className="demo-creds">
+        {presentationSite ? (
+          <p className="small mt-2"><a href="http://localhost:5173/admin">Back to admin dashboard</a></p>
+        ) : <div className="demo-creds">
           <strong>Demo accounts</strong>
           <br />
           Learner: <code>learner@progression.com</code> / <code>Learner@123</code>
           <br />
           Admin: <code>admin@progression.com</code> / <code>Admin@123</code>
-        </div>
+        </div>}
       </div>
     </div>
   )

@@ -145,8 +145,8 @@ export default function AdminContent() {
           <form onSubmit={save}>
             <div className="grid grid-2">
               <div className="field">
-                <label>Phase</label>
-                <select value={form.phase_id} onChange={(e) => setForm({ ...form, phase_id: e.target.value })}>
+                <label htmlFor="resource-phase">Phase</label>
+                <select id="resource-phase" value={form.phase_id} onChange={(e) => setForm({ ...form, phase_id: e.target.value })}>
                   {phases.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.track_name} · {p.name} (P{p.phase_order})
@@ -155,8 +155,8 @@ export default function AdminContent() {
                 </select>
               </div>
               <div className="field">
-                <label>Type</label>
-                <select value={form.resource_type} onChange={(e) => setForm({ ...form, resource_type: e.target.value })}>
+                <label htmlFor="resource-type">Type</label>
+                <select id="resource-type" value={form.resource_type} onChange={(e) => setForm({ ...form, resource_type: e.target.value })}>
                   <option value="video">Video</option>
                   <option value="article">Article</option>
                   <option value="practice">Practice</option>
@@ -164,40 +164,40 @@ export default function AdminContent() {
               </div>
             </div>
             <div className="field">
-              <label>Title</label>
-              <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+              <label htmlFor="resource-title">Title</label>
+              <input id="resource-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
             </div>
             <div className="field">
-              <label>URL</label>
-              <input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} required placeholder="https://…" />
+              <label htmlFor="resource-url">URL</label>
+              <input id="resource-url" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} required placeholder="https://…" />
             </div>
             <div className="grid grid-3">
               <div className="field">
-                <label>Source</label>
+                <label htmlFor="resource-source">Source</label>
                 <input
-                  value={form.source}
+                  id="resource-source" value={form.source}
                   onChange={(e) => setForm({ ...form, source: e.target.value })}
                   placeholder="MDN Web Docs / YouTube / …"
                 />
               </div>
               <div className="field">
-                <label>Topic (WDM tag)</label>
-                <input value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} required placeholder="e.g. pointers" />
+                <label htmlFor="resource-topic">Topic (WDM tag)</label>
+                <input id="resource-topic" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} required placeholder="e.g. pointers" />
               </div>
               <div className="field">
-                <label>Depth (1–5)</label>
+                <label htmlFor="resource-depth">Depth (1–5)</label>
                 <input
                   type="number"
                   min="1"
                   max="5"
-                  value={form.depth}
+                  id="resource-depth" value={form.depth}
                   onChange={(e) => setForm({ ...form, depth: e.target.value })}
                 />
               </div>
             </div>
             <div className="field">
-              <label>Sort order</label>
-              <input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: e.target.value })} />
+              <label htmlFor="resource-order">Sort order</label>
+              <input id="resource-order" type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: e.target.value })} />
             </div>
             <div className="modal-actions">
               <button type="button" className="btn btn-ghost" onClick={() => setEditing(null)}>

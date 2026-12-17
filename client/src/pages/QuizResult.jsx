@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client.js'
 
 const CRITERIA_SHORT = {
@@ -17,6 +17,7 @@ export default function QuizResult() {
 
 function SavedQuizResult({ path, trackId, phaseId }) {
   const navigate = useNavigate()
+  const { state } = useLocation()
   const [r, setResult] = useState(null)
   const [error, setError] = useState('')
 
@@ -42,10 +43,11 @@ function SavedQuizResult({ path, trackId, phaseId }) {
 
   const { passed, percentage, score, total, pass_score, nextPhase, trackComplete, wdm } = r
   const pct = percentage
+  const showUnlock = passed && nextPhase && state?.unlockedPhaseId === nextPhase.id
 
   return (
     <div className="page-narrow">
-      <div className="card card-pad" style={{ textAlign: 'center', padding: 34 }}>
+      <div className={`card card-pad result-panel ${passed ? 'result-passed' : 'result-failed'}`}>
         <div
           className={`score-ring ${passed ? 'ring-pass' : 'ring-fail'}`}
           style={{ '--pct': `${pct * 3.6}deg` }}
@@ -69,7 +71,11 @@ function SavedQuizResult({ path, trackId, phaseId }) {
                 ? 'You passed every competency gate in this track.'
                 : nextPhase ? `You passed the quiz. You can continue to ${nextPhase.name}.` : 'You passed the quiz.'}
             </p>
-            <div className="row" style={{ justifyContent: 'center' }}>
+            {pass_score != null && <p className="muted small">Pass mark {pass_score}%</p>}
+            {showUnlock && (
+              <p className="alert alert-success unlock-notice" role="status">{nextPhase.name} is now unlocked.</p>
+            )}
+            <div className="row result-actions">
               {nextPhase && (
                 <Link to={`/app/track/${trackId}/phase/${nextPhase.id}`} className="btn btn-emerald btn-lg">
                   Continue to {nextPhase.name} →
@@ -80,6 +86,8 @@ function SavedQuizResult({ path, trackId, phaseId }) {
                   Start another track →
                 </Link>
               )}
+              {showUnlock && <Link className="btn btn-ghost btn-lg" to={`/app/track/${trackId}`}
+                state={{ unlockedPhaseId: nextPhase.id }}>View roadmap</Link>}
               <Link to="/app" className="btn btn-ghost btn-lg">
                 Dashboard
               </Link>
@@ -87,7 +95,7 @@ function SavedQuizResult({ path, trackId, phaseId }) {
           </>
         ) : (
           <>
-            <h1 style={{ fontSize: 26, color: 'var(--red)' }}>Not quite — the gate stays closed</h1>
+            <h1 style={{ fontSize: 26, color: 'var(--red)' }}>Below the pass mark</h1>
             <p className="muted" style={{ maxWidth: 520, margin: '0 auto 20px' }}>
               {pass_score == null ? 'This attempt scored below the pass mark.' : <>You need <strong>{pass_score}%</strong> to pass.</>} {wdm
                 ? 'The Weighted Decision Matrix analysed your attempt and picked resources to help close your gaps.'
@@ -104,7 +112,7 @@ function SavedQuizResult({ path, trackId, phaseId }) {
         <div className="mt-3">
           <div className="row-between wrap">
             <h2 style={{ fontSize: 20 }}>🧠 Your WDM remedial plan</h2>
-            <div className="row small muted">
+            <div className="row wrap small muted">
               <span className="badge badge-gray">Attempt #{wdm.context.attemptNumber}</span>
               <span className="badge badge-gray">
                 {wdm.context.explored ? 'High time on content' : 'Limited time on content'}
@@ -115,7 +123,7 @@ function SavedQuizResult({ path, trackId, phaseId }) {
             </div>
           </div>
 
-          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
+          <div className="grid reco-grid">
             {wdm.recommendations.map((rec, i) => (
               <div className="reco-card" key={rec.content.id}>
                 <span className="reco-rank">#{i + 1} · score {rec.composite.toFixed(2)}</span>
@@ -147,8 +155,17 @@ function SavedQuizResult({ path, trackId, phaseId }) {
                         <tr key={label}>
                           <td>{CRITERIA_SHORT[label] || label}</td>
                           <td className="num">{d.weight}</td>
-                          <td className="num">{d.score.toFixed(2)}</td>
-                          <td className="num">{d.weighted.toFixed(2)}</td>
+                          <td className="num">
+                            {d.score.toFixed(2)}
+                            <meter className="criterion-meter" min="0" max="1" value={d.score}
+                              aria-label={`${CRITERIA_SHORT[label] || label} score`} />
+                          </td>
+                          <td className="num">
+                            {d.weighted.toFixed(2)}
+                            <div className="weighted-bar" aria-hidden="true">
+                              <span style={{ width: `${d.weighted * 100}%` }} />
+                            </div>
+                          </td>
                         </tr>
                       ))}
                       <tr>

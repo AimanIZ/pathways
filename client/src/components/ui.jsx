@@ -1,12 +1,33 @@
-import { useEffect } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 
-export function Stat({ icon, tone = 'indigo', value, label }) {
+function CountUp({ value }) {
+  const [display, setDisplay] = useState(value)
+  useEffect(() => {
+    const match = String(value).match(/^(\d+(?:\.\d+)?)(.*)$/)
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (!match || motion.matches) return
+    const [, number, suffix] = match
+    const precision = number.split('.')[1]?.length ?? 0
+    const started = performance.now()
+    let frame
+    const update = now => {
+      const progress = motion.matches ? 1 : Math.min((now - started) / 420, 1)
+      setDisplay(progress === 1 ? value : `${(Number(number) * (1 - (1 - progress) ** 3)).toFixed(precision)}${suffix}`)
+      if (progress < 1) frame = requestAnimationFrame(update)
+    }
+    frame = requestAnimationFrame(update)
+    return () => cancelAnimationFrame(frame)
+  }, [value])
+  return <><span className="sr-only">{value}</span><span aria-hidden="true">{display}</span></>
+}
+
+export function Stat({ icon, tone = 'indigo', value, label, animate = false }) {
   return (
     <div className="card stat">
       <div className={`icon i-${tone}`}>{typeof icon === 'string' ? <Icon name={({ indigo: 'target', emerald: 'check', amber: 'flame', violet: 'chart', cyan: 'code' })[tone] || 'chart'} size={22} /> : icon}</div>
       <div>
-        <div className="n">{value}</div>
+        <div className="n">{animate ? <CountUp key={value} value={value} /> : value}</div>
         <div className="l">{label}</div>
       </div>
     </div>
@@ -15,9 +36,10 @@ export function Stat({ icon, tone = 'indigo', value, label }) {
 
 export function ProgressBar({ pct, tone, thin }) {
   const cls = `progress${thin ? ' progress-thin' : ''}${tone ? ` progress-${tone}` : ''}`
+  const percent = Math.min(100, Math.max(0, pct))
   return (
-    <div className={cls}>
-      <div style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} />
+    <div className={cls} role="progressbar" aria-label="Completion" aria-valuenow={Math.round(percent)}>
+      <div style={{ width: `${percent}%` }} />
     </div>
   )
 }
@@ -34,18 +56,28 @@ export const statusBadge = (status) => {
 }
 
 export function Modal({ title, onClose, children, wide }) {
+  const dialog = useRef(null)
+  const headingId = useId()
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose?.()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+    const element = dialog.current
+    element.showModal()
+    return () => element.close()
+  }, [])
   return (
-    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
-      <div className="modal" style={wide ? { maxWidth: 680 } : undefined}>
-        <h3>{title}</h3>
-        {children}
-      </div>
-    </div>
+    <dialog ref={dialog} aria-labelledby={headingId} className="modal"
+      style={wide ? { maxWidth: 680 } : undefined}
+      onCancel={(event) => { event.preventDefault(); onClose?.() }}
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return
+        const { left, top, right, bottom } = event.currentTarget.getBoundingClientRect()
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) onClose?.()
+      }}>
+      <header className="row-between mb-2">
+        <h3 id={headingId}>{title}</h3>
+        <button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}><Icon name="close" /></button>
+      </header>
+      {children}
+    </dialog>
   )
 }
 

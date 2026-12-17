@@ -16,7 +16,10 @@ app.use(cors());
 app.use(express.json({ limit: '1mb' }));
 
 // ── Health + API routes ──────────────────────────────────────────────────────
-app.get('/api/health', (req, res) => res.json({ ok: true, service: 'progression-api', time: new Date().toISOString() }));
+app.get('/api/health', (req, res) => res.json({
+  ok: true, service: 'progression-api', time: new Date().toISOString(),
+  ...(config.demoLearnerId && { demonstration: true })
+}));
 app.use('/api/auth', authRoutes);
 app.use('/api/tracks', trackRoutes);
 app.use('/api/phases', quizRoutes);

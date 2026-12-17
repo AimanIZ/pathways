@@ -39,7 +39,7 @@ export default function Register() {
         </Link>
         <h1>Create your account</h1>
         <p className="muted small">Free forever. Pick a track and start proving your skills.</p>
-        {error && <div className="alert alert-error">{error}</div>}
+        {error && <div className="alert alert-error" role="alert">{error}</div>}
         <form onSubmit={submit}>
           <div className="field">
             <label htmlFor="full-name">Full name</label>

@@ -42,7 +42,7 @@ async function request(path, { method = 'GET', body } = {}) {
     /* non-JSON response */
   }
   if (!res.ok) {
-    if (res.status === 401 && token && !['/auth/login', '/auth/register'].includes(path) && getToken() === token) {
+    if (res.status === 401 && token && !['/auth/login', '/auth/register', '/auth/demo/login'].includes(path) && getToken() === token) {
       clearSession()
       window.dispatchEvent(new Event('progression:unauthorized'))
     }
